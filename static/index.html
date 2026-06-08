@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopControl — Shop Management</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sidebar-w: 220px;
+      --accent: #0f6b3c;
+      --accent-light: #e6f4ec;
+      --accent-mid: #1a8f52;
+      --accent-dark: #0a4d2a;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --blue: #2563eb;
+      --blue-light: #dbeafe;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafb;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 16px rgba(15,23,42,.04);
+      --shadow-lg: 0 8px 30px rgba(15,23,42,.1);
+      --radius: 12px;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+    }
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--accent-dark);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-logo {
+      padding: 22px 20px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .sidebar-logo .brand {
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-logo .sub { font-size: 11px; color: rgba(255,255,255,.55); margin-top: 4px; }
+    .nav-section {
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(255,255,255,.4);
+      padding: 18px 20px 6px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 13px;
+      color: rgba(255,255,255,.7);
+      transition: all .15s;
+      border-left: 3px solid transparent;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-item.active {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      font-weight: 500;
+      border-left-color: #4ade80;
+    }
+    .nav-item i { font-size: 18px; }
+    .shop-selector {
+      margin: 8px 16px 0;
+      padding: 9px 12px;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 8px;
+      font-size: 12px;
+      color: #fff;
+      width: calc(100% - 32px);
+      cursor: pointer;
+    }
+    .shop-selector option { color: var(--text); background: #fff; }
+
+    /* Main */
+    .main { flex: 1; overflow: auto; min-width: 0; }
+    .topbar {
+      padding: 16px 28px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: var(--shadow);
+    }
+    .topbar-title { font-size: 18px; font-weight: 600; color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .badge-shift {
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .shift-day { background: var(--amber-light); color: var(--amber); }
+    .shift-night { background: #1e1b4b; color: #a5b4fc; }
+    .btn {
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      transition: all .15s;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-mid); }
+
+    .content { padding: 24px 28px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent);
+    }
+    .stat-card.amber::before { background: var(--amber); }
+    .stat-card.blue::before { background: var(--blue); }
+    .stat-card.purple::before { background: var(--purple); }
+    .stat-card.red::before { background: var(--red); }
+    .stat-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+    .stat-icon.green { background: var(--accent-light); color: var(--accent); }
+    .stat-icon.amber { background: var(--amber-light); color: var(--amber); }
+    .stat-icon.blue { background: var(--blue-light); color: var(--blue); }
+    .stat-icon.purple { background: var(--purple-light); color: var(--purple); }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+    .stat-val { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+    .stat-sub { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+    .stat-up { color: var(--accent-mid); }
+    .stat-down { color: var(--red); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+    .card-body { padding: 16px 20px; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    .pill-green { background: #dcfce7; color: #166534; }
+    .pill-amber { background: var(--amber-light); color: var(--amber); }
+    .pill-red { background: var(--red-light); color: var(--red); }
+    .pill-blue { background: var(--blue-light); color: var(--blue); }
+    .pill-purple { background: var(--purple-light); color: var(--purple); }
+    .pill-gray { background: var(--surface-2); color: var(--text-muted); }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+
+    /* Bar chart */
+    .bar-wrap { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding-top: 8px; }
+    .bar {
+      flex: 1;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, var(--accent-mid), var(--accent));
+      opacity: .85;
+      transition: opacity .2s, transform .2s;
+      min-height: 4px;
+    }
+    .bar:hover { opacity: 1; transform: scaleY(1.02); }
+    .bar.today { background: linear-gradient(180deg, #4ade80, var(--accent)); }
+    .bar-labels { display: flex; gap: 6px; margin-top: 8px; }
+    .bar-label { flex: 1; text-align: center; font-size: 10px; color: var(--text-light); font-weight: 500; }
+
+    /* Payment bars */
+    .pay-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .pay-label { font-size: 13px; font-weight: 600; width: 50px; }
+    .pay-bar-bg { flex: 1; background: var(--surface-2); border-radius: 6px; height: 14px; overflow: hidden; }
+    .pay-bar { height: 100%; border-radius: 6px; transition: width .5s ease; }
+    .pay-amt { font-size: 13px; font-weight: 600; min-width: 90px; text-align: right; }
+
+    /* M-Pesa shop cards */
+    .mpesa-shop-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .mpesa-shop-name { font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+    .mpesa-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mpesa-metric {
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+    .mpesa-metric-label { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-bottom: 4px; }
+    .mpesa-metric-val { font-size: 18px; font-weight: 700; }
+    .mpesa-metric-val.float { color: var(--accent); }
+    .mpesa-metric-val.cash { color: var(--amber); }
+
+    /* Profit cards */
+    .profit-card {
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+    .profit-card h3 { font-size: 13px; font-weight: 500; opacity: .8; margin-bottom: 6px; }
+    .profit-card .big { font-size: 36px; font-weight: 700; letter-spacing: -.02em; }
+    .profit-shop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .profit-shop-row:last-child { border-bottom: none; }
+    .profit-bar-wrap { flex: 1; margin: 0 16px; }
+    .profit-bar-bg { background: var(--surface-2); border-radius: 4px; height: 8px; }
+    .profit-bar { height: 100%; border-radius: 4px; background: var(--accent); }
+
+    /* Form */
+    .form-group { margin-bottom: 14px; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; display: block; }
+    .form-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color .15s;
+    }
+    .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15,107,60,.1); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .section-head {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 20px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .success-msg {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      display: none;
+      margin-bottom: 16px;
+      align-items: center;
+      gap: 8px;
+    }
+    .loading { text-align: center; padding: 40px; color: var(--text-muted); }
+    .filter-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+    .filter-bar label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+    /* Admin */
+    .admin-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .admin-tab {
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .15s;
+    }
+    .admin-tab:hover { border-color: var(--accent); color: var(--accent); }
+    .admin-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; }
+    .btn-icon {
+      width: 30px; height: 30px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--text-muted);
+      transition: all .15s;
+    }
+    .btn-icon:hover { background: var(--surface-2); color: var(--text); }
+    .btn-icon.danger:hover { background: var(--red-light); color: var(--red); border-color: var(--red); }
+    .btn-icon.edit:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+    .admin-form-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .admin-form-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .action-btns { display: flex; gap: 6px; }
+    .stock-bar { display: flex; align-items: center; gap: 8px; }
+    .stock-bar-bg { flex: 1; background: var(--surface-2); border-radius: 4px; height: 6px; min-width: 60px; }
+    .stock-bar-fill { height: 100%; border-radius: 4px; }
+
+    /* Admin-only — hidden unless logged in */
+    .admin-only { display: none !important; }
+    body.is-admin .admin-only { display: flex !important; }
+    body.is-admin .admin-only.block { display: block !important; }
+    body.is-admin .admin-only.inline { display: inline-flex !important; }
+    body.is-admin .nav-item.admin-only { display: flex !important; }
+    body.is-admin .nav-section.admin-only { display: block !important; }
+
+    /* Login modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,.5);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 28px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+    }
+    .modal h2 { font-size: 18px; margin-bottom: 6px; }
+    .modal p { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+    .modal-error { color: var(--red); font-size: 12px; margin-top: 8px; display: none; }
+    .admin-badge {
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      background: var(--accent-light);
+      color: var(--accent);
+      display: none;
+      align-items: center;
+      gap: 5px;
+    }
+    body.is-admin .admin-badge { display: inline-flex; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand"><i class="ti ti-building-store"></i> ShopControl</div>
+      <div class="sub">Multi-shop manager</div>
+    </div>
+    <div class="nav-section">Shops</div>
+    <select class="shop-selector" id="shopSel" onchange="onShopChange()">
+      <option value="all">All Shops</option>
+    </select>
+    <div class="nav-section">Navigation</div>
+    <div class="nav-item active" data-view="dashboard" onclick="showView('dashboard',this)"><i class="ti ti-layout-dashboard"></i> Dashboard</div>
+    <div class="nav-item" data-view="sales" onclick="showView('sales',this)"><i class="ti ti-cash"></i> Sales</div>
+    <div class="nav-item" data-view="profit" onclick="showView('profit',this)"><i class="ti ti-chart-line"></i> Daily Profit</div>
+    <div class="nav-item" data-view="mpesa" onclick="showView('mpesa',this)"><i class="ti ti-wallet"></i> M-Pesa</div>
+    <div class="nav-item" data-view="goods" onclick="showView('goods',this)"><i class="ti ti-package"></i> Goods</div>
+    <div class="nav-item" data-view="reports" onclick="showView('reports',this)"><i class="ti ti-clipboard-list"></i> Daily Reports</div>
+    <div class="nav-item" data-view="submit" onclick="showView('submit',this)"><i class="ti ti-file-plus"></i> Submit Report</div>
+    <div class="nav-section admin-only" style="margin-top:10px">Admin</div>
+    <div class="nav-item admin-only" data-view="admin" onclick="showView('admin',this)"><i class="ti ti-settings"></i> Manage</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="pageTitle">Overview Dashboard</div>
+      <div class="topbar-right">
+        <span class="admin-badge" id="adminBadge"><i class="ti ti-shield-check"></i> Admin</span>
+        <span class="badge-shift shift-day" id="shiftBadge"><i class="ti ti-sun"></i> Day Shift</span>
+        <span style="font-size:12px;color:var(--text-muted)" id="dateStr"></span>
+        <button class="btn admin-only inline" id="logoutBtn" onclick="adminLogout()"><i class="ti ti-logout"></i> Logout</button>
+        <button class="btn" id="loginBtn" onclick="openLoginModal()"><i class="ti ti-lock"></i> Admin Login</button>
+        <button class="btn btn-primary" onclick="showView('submit', document.querySelector('[data-view=submit]'))"><i class="ti ti-plus"></i> New Report</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="filter-bar">
+          <label>Date</label>
+          <input type="date" class="form-input" id="dashDate" style="width:auto" onchange="loadDashboard()">
+        </div>
+        <div class="stats-grid" id="dashStats"></div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-chart-bar"></i> Weekly Sales</span></div>
+            <div class="card-body">
+              <div class="bar-wrap" id="barChart"></div>
+              <div class="bar-labels" id="barLabels"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-receipt"></i> Sales Breakdown (Cash & Till)</span></div>
+            <div class="card-body" id="paymentBreakdown"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-building-store"></i> Shop Performance & Profit Today</span></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead>
+                <tr>
+                  <th>Shop</th>
+                  <th>Cash Sales</th>
+                  <th>Till Sales</th>
+                  <th>Total Sales</th>
+                  <th>Goods Cost</th>
+                  <th>Expenses</th>
+                  <th>Profit</th>
+                  <th>Worker</th>
+                </tr>
+              </thead>
+              <tbody id="shopPerfTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SALES -->
+      <div class="view" id="view-sales">
+        <div class="filter-bar">
+          <label>Date</label>
+          <input type="date" class="form-input" id="salesDate" style="width:auto" onchange="loadSales()">
+        </div>
+        <div class="stats-grid" id="salesStats"></div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-cash"></i> Sales by Shop — Cash & Till Only</span></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead>
+                <tr><th>Shop</th><th>Cash Sales (KSh)</th><th>Till Sales (KSh)</th><th>Total (KSh)</th><th>Worker</th><th>Shift</th></tr>
+              </thead>
+              <tbody id="salesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFIT -->
+      <div class="view" id="view-profit">
+        <div class="filter-bar">
+          <label>Date</label>
+          <input type="date" class="form-input" id="profitDate" style="width:auto" onchange="loadProfit()">
+        </div>
+        <div class="profit-card" id="profitSummary"></div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-chart-line"></i> Profit per Shop — Daily</span></div>
+          <div class="card-body" id="profitList"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-table"></i> Profit Details</span></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead>
+                <tr><th>Shop</th><th>Cash</th><th>Till</th><th>Total Sales</th><th>Goods Cost</th><th>Expenses</th><th>Profit</th><th>Margin</th></tr>
+              </thead>
+              <tbody id="profitTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MPESA -->
+      <div class="view" id="view-mpesa">
+        <div class="filter-bar">
+          <label>Date</label>
+          <input type="date" class="form-input" id="mpesaDate" style="width:auto" onchange="loadMpesa()">
+        </div>
+        <div class="stats-grid" id="mpesaStats"></div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-wallet"></i> M-Pesa Float & Cash by Shop</span></div>
+          <div class="card-body" id="mpesaShops"></div>
+        </div>
+      </div>
+
+      <!-- GOODS -->
+      <div class="view" id="view-goods">
+        <div class="stats-grid" id="goodsStats"></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-package"></i> Product Inventory</span>
+            <button class="btn btn-primary admin-only inline" onclick="showView('admin', document.querySelector('[data-view=admin]')); showAdminTab('goods')"><i class="ti ti-plus"></i> Add Product</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead>
+                <tr><th>Product</th><th>Category</th><th>Unit Price</th><th>Stock</th><th>Shop</th><th>Status</th></tr>
+              </thead>
+              <tbody id="goodsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="view" id="view-admin">
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="shops" onclick="showAdminTab('shops')"><i class="ti ti-building-store"></i> Shops</button>
+          <button class="admin-tab" data-tab="workers" onclick="showAdminTab('workers')"><i class="ti ti-users"></i> Workers</button>
+          <button class="admin-tab" data-tab="goods" onclick="showAdminTab('goods')"><i class="ti ti-package"></i> Goods</button>
+          <button class="admin-tab" data-tab="mpesa" onclick="showAdminTab('mpesa')"><i class="ti ti-wallet"></i> M-Pesa</button>
+        </div>
+
+        <!-- Shops admin -->
+        <div class="admin-panel active" id="admin-shops">
+          <div class="admin-form-card">
+            <div class="admin-form-title" id="shopFormTitle"><i class="ti ti-plus"></i> Add New Shop</div>
+            <input type="hidden" id="editShopId">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Shop Name</label><input class="form-input" id="shopName" placeholder="e.g. Shop 4"></div>
+              <div class="form-group"><label class="form-label">Location</label><input class="form-input" id="shopLocation" placeholder="e.g. Embu Town"></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="saveShop()"><i class="ti ti-device-floppy"></i> Save Shop</button>
+              <button class="btn" id="cancelShopBtn" style="display:none" onclick="cancelShopEdit()">Cancel</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-list"></i> All Shops</span></div>
+            <div class="card-body" style="padding:0">
+              <table>
+                <thead><tr><th>ID</th><th>Name</th><th>Location</th><th>Actions</th></tr></thead>
+                <tbody id="adminShopsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Workers admin -->
+        <div class="admin-panel" id="admin-workers">
+          <div class="admin-form-card">
+            <div class="admin-form-title" id="workerFormTitle"><i class="ti ti-user-plus"></i> Add New Worker</div>
+            <input type="hidden" id="editWorkerId">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="workerName" placeholder="e.g. Peter Kamau"></div>
+              <div class="form-group"><label class="form-label">ID Number</label><input class="form-input" id="workerIdNumber" placeholder="e.g. 28451234"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="workerPhone" placeholder="e.g. 0712345678"></div>
+              <div class="form-group"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Assigned Shop</label><select class="form-input" id="workerShop"></select></div>
+              <div class="form-group">
+                <label class="form-label">Default Shift</label>
+                <select class="form-input" id="workerShift"><option>Day</option><option>Night</option></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Status</label>
+                <select class="form-input" id="workerStatus"><option>Active</option><option>Inactive</option></select>
+              </div>
+              <div class="form-group"></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="saveWorker()"><i class="ti ti-device-floppy"></i> Save Worker</button>
+              <button class="btn" id="cancelWorkerBtn" style="display:none" onclick="cancelWorkerEdit()">Cancel</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-users"></i> All Workers</span></div>
+            <div class="card-body" style="padding:0">
+              <table>
+                <thead><tr><th>Name</th><th>ID Number</th><th>Phone</th><th>Shop</th><th>Shift</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="adminWorkersTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Goods admin -->
+        <div class="admin-panel" id="admin-goods">
+          <div class="admin-form-card">
+            <div class="admin-form-title" id="goodsFormTitle"><i class="ti ti-package"></i> Add New Product</div>
+            <input type="hidden" id="editProductId">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Product Name</label><input class="form-input" id="productName" placeholder="e.g. Unga 2kg"></div>
+              <div class="form-group"><label class="form-label">Category</label><input class="form-input" id="productCategory" placeholder="e.g. Flour"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Unit Price (KSh)</label><input class="form-input" id="productPrice" type="number" min="0" step="0.01" placeholder="0"></div>
+              <div class="form-group"><label class="form-label">Shop (leave All for every shop)</label><select class="form-input" id="productShop"><option value="">All Shops</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Stock Level</label><input class="form-input" id="productStock" type="number" min="0" placeholder="0"></div>
+              <div class="form-group"><label class="form-label">Reorder Level</label><input class="form-input" id="productReorder" type="number" min="0" placeholder="10"></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-primary" onclick="saveProduct()"><i class="ti ti-device-floppy"></i> Save Product</button>
+              <button class="btn" id="cancelProductBtn" style="display:none" onclick="cancelProductEdit()">Cancel</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-list"></i> All Products</span></div>
+            <div class="card-body" style="padding:0">
+              <table>
+                <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Shop</th><th>Actions</th></tr></thead>
+                <tbody id="adminGoodsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- M-Pesa admin -->
+        <div class="admin-panel" id="admin-mpesa">
+          <div style="background:var(--blue-light);border:1px solid #93c5fd;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#1e40af">
+            <i class="ti ti-info-circle"></i> M-Pesa API configuration coming soon — transactions are currently logged via daily reports.
+          </div>
+          <div class="filter-bar">
+            <label>Date</label>
+            <input type="date" class="form-input" id="adminMpesaDate" style="width:auto" onchange="loadAdminMpesa()">
+          </div>
+          <div class="stats-grid" id="adminMpesaStats" style="grid-template-columns:repeat(2,1fr)"></div>
+          <div class="card">
+            <div class="card-header"><span class="card-title"><i class="ti ti-list"></i> M-Pesa Transactions</span></div>
+            <div class="card-body" style="padding:0">
+              <table>
+                <thead><tr><th>Shop</th><th>Worker</th><th>Type</th><th>Customer</th><th>Amount</th><th>Time</th></tr></thead>
+                <tbody id="adminMpesaTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="view" id="view-reports">
+        <div class="filter-bar">
+          <label>Date</label>
+          <input type="date" class="form-input" id="reportDate" style="width:auto" onchange="loadReports()">
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-clipboard-list"></i> Daily Reports</span></div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead>
+                <tr><th>Shop</th><th>Worker</th><th>Shift</th><th>Cash</th><th>Till</th><th>Total Sales</th><th>Goods Cost</th><th>Expenses</th><th>Profit</th><th>Submitted</th></tr>
+              </thead>
+              <tbody id="reportTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBMIT -->
+      <div class="view" id="view-submit">
+        <div class="success-msg" id="successMsg"><i class="ti ti-check"></i> <span id="successText">Report submitted!</span></div>
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-file-plus"></i> Submit Daily Report</span></div>
+          <div class="card-body">
+            <div class="section-head"><i class="ti ti-building-store"></i> Shop & Shift</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Shop</label>
+                <select class="form-input" id="fShop"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Worker</label>
+                <select class="form-input" id="fWorker" onchange="onWorkerSelect()"></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Shift</label>
+                <select class="form-input" id="fShift">
+                  <option>Day</option>
+                  <option>Night</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Report Date</label>
+                <input class="form-input" type="date" id="submitDate">
+              </div>
+            </div>
+
+            <div class="section-head"><i class="ti ti-cash"></i> Sales (Cash & Till only)</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Cash Sales (KSh)</label>
+                <input class="form-input" id="fCash" type="number" placeholder="0.00" min="0" step="0.01" oninput="calcTotal()">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Till Sales (KSh)</label>
+                <input class="form-input" id="fTill" type="number" placeholder="0.00" min="0" step="0.01" oninput="calcTotal()">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Total Sales (auto)</label>
+                <input class="form-input" id="totalSales" type="text" readonly style="background:var(--surface-2);font-weight:600">
+              </div>
+              <div class="form-group"></div>
+            </div>
+
+            <div class="section-head"><i class="ti ti-wallet"></i> M-Pesa (Float & Cash)</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Float at Start (KSh)</label>
+                <input class="form-input" id="fFloatStart" type="number" placeholder="0.00" min="0" step="0.01">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Float at End (KSh)</label>
+                <input class="form-input" id="fFloatEnd" type="number" placeholder="0.00" min="0" step="0.01">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Cash in Hand — M-Pesa (KSh)</label>
+                <input class="form-input" id="fMpesaCash" type="number" placeholder="0.00" min="0" step="0.01">
+              </div>
+              <div class="form-group"></div>
+            </div>
+
+            <div class="section-head"><i class="ti ti-arrows-exchange"></i> M-Pesa Transactions</div>
+            <div id="mpesaTxnRows">
+              <div class="form-row mpesa-txn-row" style="margin-bottom:8px">
+                <div class="form-group">
+                  <label class="form-label">Type</label>
+                  <select class="form-input mpesa-txn-type"><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option></select>
+                </div>
+                <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <div><label class="form-label">Customer Name</label><input class="form-input mpesa-txn-customer" type="text" placeholder="e.g. John K."></div>
+                  <div><label class="form-label">Amount (KSh)</label><input class="form-input mpesa-txn-amount" type="number" placeholder="0" min="0" step="0.01"></div>
+                </div>
+              </div>
+            </div>
+            <button class="btn" style="margin-bottom:14px" onclick="addMpesaTxnRow()"><i class="ti ti-plus"></i> Add transaction</button>
+
+            <div class="section-head"><i class="ti ti-package"></i> Goods Bought</div>
+            <div id="goodsRows">
+              <div class="form-row goods-row" style="margin-bottom:8px">
+                <div class="form-group">
+                  <label class="form-label">Product</label>
+                  <select class="form-input goods-product" onchange="onProductSelect(this)"><option value="">— Select or type custom —</option></select>
+                </div>
+                <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <div><label class="form-label">Qty</label><input class="form-input goods-qty" type="number" placeholder="0" min="0" oninput="calcGoodsCost(this)"></div>
+                  <div><label class="form-label">Cost (KSh)</label><input class="form-input goods-cost" type="number" placeholder="0" min="0" step="0.01"></div>
+                </div>
+              </div>
+            </div>
+            <button class="btn" style="margin-bottom:14px" onclick="addGoodsRow()"><i class="ti ti-plus"></i> Add item</button>
+
+            <div class="section-head"><i class="ti ti-receipt-off"></i> Expenses</div>
+            <div id="expenseRows">
+              <div class="form-row expense-row" style="margin-bottom:8px">
+                <div class="form-group"><label class="form-label">Description</label><input class="form-input expense-desc" type="text" placeholder="e.g. Transport, electricity"></div>
+                <div class="form-group"><label class="form-label">Amount (KSh)</label><input class="form-input expense-amount" type="number" placeholder="0" min="0" step="0.01" oninput="calcProfitPreview()"></div>
+              </div>
+            </div>
+            <button class="btn" style="margin-bottom:14px" onclick="addExpenseRow()"><i class="ti ti-plus"></i> Add expense</button>
+
+            <div class="form-row" style="margin-bottom:14px">
+              <div class="form-group">
+                <label class="form-label">Estimated Profit (auto)</label>
+                <input class="form-input" id="profitPreview" type="text" readonly style="background:var(--accent-light);font-weight:700;color:var(--accent)">
+              </div>
+              <div class="form-group"></div>
+            </div>
+
+            <div class="section-head"><i class="ti ti-notes"></i> Notes</div>
+            <div class="form-group"><textarea class="form-input" id="fNotes" rows="3" placeholder="Any incidents or observations..."></textarea></div>
+
+            <div style="display:flex;gap:10px;justify-content:flex-end">
+              <button class="btn" onclick="clearForm()">Clear</button>
+              <button class="btn btn-primary" onclick="submitReport()"><i class="ti ti-send"></i> Submit Report</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Admin login modal -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <h2><i class="ti ti-shield-lock"></i> Admin Login</h2>
+    <p>Only the owner can access shop, worker, and goods management.</p>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="adminPassword" type="password" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')adminLogin()">
+    </div>
+    <div class="modal-error" id="loginError">Incorrect password</div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn" onclick="closeLoginModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="adminLogin()"><i class="ti ti-login"></i> Login</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+const today = new Date();
+let selectedShop = 'all';
+let shops = [];
+let workers = [];
+let products = [];
+let isAdmin = false;
+
+const fetchOpts = { credentials: 'same-origin' };
+
+function fmt(n) {
+  return 'KSh ' + Number(n).toLocaleString('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+function setDates() {
+  const iso = today.toISOString().slice(0, 10);
+  ['dashDate','salesDate','profitDate','mpesaDate','reportDate','submitDate','adminMpesaDate'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = iso;
+  });
+  document.getElementById('dateStr').textContent = today.toLocaleDateString('en-KE', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const h = today.getHours();
+  if (h >= 18 || h < 6) {
+    const b = document.getElementById('shiftBadge');
+    b.className = 'badge-shift shift-night';
+    b.innerHTML = '<i class="ti ti-moon"></i> Night Shift';
+  }
+}
+
+async function api(path, useShopFilter = true) {
+  const sep = path.includes('?') ? '&' : '?';
+  const shopQ = useShopFilter && selectedShop !== 'all' ? `${sep}shop_id=${selectedShop}` : '';
+  const res = await fetch(API + path + (shopQ && !path.includes('shop_id') ? shopQ : ''), fetchOpts);
+  return res.json();
+}
+
+function setAdminUI(loggedIn) {
+  isAdmin = loggedIn;
+  document.body.classList.toggle('is-admin', loggedIn);
+  document.getElementById('loginBtn').style.display = loggedIn ? 'none' : 'inline-flex';
+}
+
+function openLoginModal() {
+  document.getElementById('loginModal').classList.add('open');
+  document.getElementById('adminPassword').value = '';
+  document.getElementById('loginError').style.display = 'none';
+  setTimeout(() => document.getElementById('adminPassword').focus(), 100);
+}
+
+function closeLoginModal() {
+  document.getElementById('loginModal').classList.remove('open');
+}
+
+async function checkAdminStatus() {
+  const data = await api('/api/admin/status', false);
+  setAdminUI(data.logged_in);
+}
+
+async function adminLogin() {
+  const password = document.getElementById('adminPassword').value;
+  const res = await fetch(API + '/api/admin/login', {
+    ...fetchOpts,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  });
+  const data = await res.json();
+  if (res.ok) {
+    setAdminUI(true);
+    closeLoginModal();
+    showView('admin', document.querySelector('[data-view=admin]'));
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+async function adminLogout() {
+  await fetch(API + '/api/admin/logout', { ...fetchOpts, method: 'POST' });
+  setAdminUI(false);
+  showView('dashboard', document.querySelector('[data-view=dashboard]'));
+}
+
+function showView(id, el) {
+  if (id === 'admin' && !isAdmin) {
+    openLoginModal();
+    return;
+  }
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {
+    dashboard: 'Overview Dashboard',
+    sales: 'Sales — Cash & Till',
+    profit: 'Daily Profit',
+    mpesa: 'M-Pesa Float & Cash',
+    goods: 'Goods & Inventory',
+    reports: 'Daily Reports',
+    submit: 'Submit Daily Report',
+    admin: 'Admin — Manage Shops, Workers & Goods',
+  };
+  document.getElementById('pageTitle').textContent = titles[id] || id;
+  const loaders = { dashboard: loadDashboard, sales: loadSales, profit: loadProfit, mpesa: loadMpesa, goods: loadGoods, reports: loadReports, admin: loadAdmin, submit: loadSubmitForm };
+  if (loaders[id]) loaders[id]();
+}
+
+function showAdminTab(tab) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.toggle('active', p.id === 'admin-' + tab));
+  if (tab === 'shops') loadAdminShops();
+  if (tab === 'workers') loadAdminWorkers();
+  if (tab === 'goods') loadAdminGoods();
+  if (tab === 'mpesa') loadAdminMpesa();
+}
+
+function onShopChange() {
+  selectedShop = document.getElementById('shopSel').value;
+  const active = document.querySelector('.nav-item.active');
+  const view = active?.dataset?.view || 'dashboard';
+  const loaders = { dashboard: loadDashboard, sales: loadSales, profit: loadProfit, mpesa: loadMpesa, goods: loadGoods, reports: loadReports, admin: loadAdmin };
+  if (loaders[view]) loaders[view]();
+}
+
+function populateShopSelects() {
+  const selects = [
+    { id: 'shopSel', keepAll: true },
+    { id: 'fShop', keepAll: false },
+    { id: 'workerShop', keepAll: false },
+    { id: 'productShop', keepAll: true, allLabel: 'All Shops' },
+  ];
+  selects.forEach(({ id, keepAll, allLabel }) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const current = el.value;
+    el.innerHTML = keepAll ? `<option value="${id === 'shopSel' ? 'all' : ''}">${allLabel || 'All Shops'}</option>` : '';
+    shops.forEach(s => { el.innerHTML += `<option value="${s.id}">${s.label}</option>`; });
+    if (current) el.value = current;
+  });
+}
+
+async function loadShops() {
+  shops = await api('/api/shops');
+  populateShopSelects();
+}
+
+async function loadWorkers(all = true) {
+  workers = await api('/api/workers', !all);
+}
+
+async function loadProducts(all = true) {
+  products = await api('/api/products', !all);
+}
+
+function productOptionsHtml() {
+  return '<option value="">— Select product —</option>' +
+    products.map(p => `<option value="${p.id}" data-price="${p.unit_price}" data-name="${p.name}">${p.name} (${fmt(p.unit_price)})</option>`).join('');
+}
+
+function refreshGoodsSelects() {
+  document.querySelectorAll('.goods-product').forEach(sel => {
+    const val = sel.value;
+    sel.innerHTML = productOptionsHtml();
+    if (val) sel.value = val;
+  });
+}
+
+function populateWorkerSelect() {
+  const sel = document.getElementById('fWorker');
+  const shopId = document.getElementById('fShop')?.value;
+  sel.innerHTML = '<option value="">— Select worker —</option>';
+  workers
+    .filter(w => w.status === 'Active' && (!shopId || String(w.shop_id) === String(shopId)))
+    .forEach(w => {
+      const idLabel = w.id_number ? ` (ID: ${w.id_number})` : '';
+      sel.innerHTML += `<option value="${w.name}" data-shift="${w.default_shift}">${w.name}${idLabel} — ${w.shop}</option>`;
+    });
+}
+
+function onWorkerSelect() {
+  const sel = document.getElementById('fWorker');
+  const opt = sel.options[sel.selectedIndex];
+  if (opt?.dataset?.shift) document.getElementById('fShift').value = opt.dataset.shift;
+}
+
+function onProductSelect(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  const row = sel.closest('.goods-row');
+  const qty = parseFloat(row.querySelector('.goods-qty')?.value) || 1;
+  if (opt?.dataset?.price) {
+    row.querySelector('.goods-cost').value = (parseFloat(opt.dataset.price) * qty).toFixed(2);
+    calcProfitPreview();
+  }
+}
+
+function calcGoodsCost(qtyInput) {
+  const row = qtyInput.closest('.goods-row');
+  const sel = row.querySelector('.goods-product');
+  const opt = sel?.options[sel.selectedIndex];
+  if (opt?.dataset?.price) {
+    const qty = parseFloat(qtyInput.value) || 0;
+    row.querySelector('.goods-cost').value = (parseFloat(opt.dataset.price) * qty).toFixed(2);
+    calcProfitPreview();
+  }
+}
+
+async function loadSubmitForm() {
+  await loadWorkers();
+  await loadProducts();
+  populateWorkerSelect();
+  refreshGoodsSelects();
+  document.getElementById('fShop').onchange = () => { populateWorkerSelect(); };
+  calcProfitPreview();
+}
+
+async function loadGoods() {
+  products = await api('/api/products', true);
+  const low = products.filter(p => p.status === 'Low' || p.status === 'Critical').length;
+  document.getElementById('goodsStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="ti ti-package"></i></div>
+      <div class="stat-label">Total Products</div>
+      <div class="stat-val">${products.length}</div>
+    </div>
+    <div class="stat-card ${low ? 'red' : ''}">
+      <div class="stat-icon ${low ? 'amber' : 'green'}"><i class="ti ti-alert-triangle"></i></div>
+      <div class="stat-label">Low Stock</div>
+      <div class="stat-val ${low ? 'stat-down' : ''}">${low}</div>
+    </div>`;
+
+  document.getElementById('goodsTable').innerHTML = products.map(p => {
+    const sc = p.status === 'OK' ? 'pill-green' : p.status === 'Low' ? 'pill-amber' : 'pill-red';
+    const pct = Math.min(100, Math.round(p.stock_level / Math.max(p.reorder_level * 2, 1) * 100));
+    const color = p.status === 'Critical' ? 'var(--red)' : p.status === 'Low' ? 'var(--amber)' : 'var(--accent)';
+    return `<tr>
+      <td style="font-weight:600">${p.name}</td>
+      <td style="color:var(--text-muted)">${p.category}</td>
+      <td>${fmt(p.unit_price)}</td>
+      <td><div class="stock-bar"><div class="stock-bar-bg"><div class="stock-bar-fill" style="width:${pct}%;background:${color}"></div></div><span style="font-size:12px;min-width:30px">${p.stock_level}</span></div></td>
+      <td style="color:var(--text-muted)">${p.shop}</td>
+      <td><span class="pill ${sc}">${p.status}</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No products yet. Add some in Admin.</td></tr>';
+}
+
+async function loadAdmin() {
+  showAdminTab('shops');
+}
+
+async function loadAdminShops() {
+  shops = await api('/api/shops');
+  document.getElementById('adminShopsTable').innerHTML = shops.map(s => `
+    <tr>
+      <td>${s.id}</td>
+      <td style="font-weight:600">${s.name}</td>
+      <td>${s.location}</td>
+      <td><div class="action-btns">
+        <button class="btn-icon edit" onclick="editShop(${s.id})" title="Edit"><i class="ti ti-pencil"></i></button>
+        <button class="btn-icon danger" onclick="deleteShop(${s.id})" title="Delete"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`).join('');
+}
+
+async function loadAdminWorkers() {
+  await loadWorkers();
+  populateShopSelects();
+  document.getElementById('adminWorkersTable').innerHTML = workers.map(w => `
+    <tr>
+      <td style="font-weight:600">${w.name}</td>
+      <td>${w.id_number || '—'}</td>
+      <td>${w.phone || '—'}</td>
+      <td>${w.shop}</td>
+      <td><span class="pill pill-amber">${w.default_shift}</span></td>
+      <td><span class="pill ${w.status === 'Active' ? 'pill-green' : 'pill-gray'}">${w.status}</span></td>
+      <td><div class="action-btns">
+        <button class="btn-icon edit" onclick="editWorker(${w.id})" title="Edit"><i class="ti ti-pencil"></i></button>
+        <button class="btn-icon danger" onclick="deleteWorker(${w.id})" title="Delete"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No workers yet</td></tr>';
+}
+
+async function loadAdminMpesa() {
+  const date = document.getElementById('adminMpesaDate').value;
+  const data = await api(`/api/admin/mpesa-transactions?date=${date}`, false);
+  document.getElementById('adminMpesaStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="ti ti-arrow-down"></i></div>
+      <div class="stat-label">Total Deposits</div>
+      <div class="stat-val stat-up">${fmt(data.total_deposits)}</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-icon amber"><i class="ti ti-arrow-up"></i></div>
+      <div class="stat-label">Total Withdrawals</div>
+      <div class="stat-val stat-down">${fmt(data.total_withdrawals)}</div>
+    </div>`;
+  document.getElementById('adminMpesaTable').innerHTML = data.transactions.map(t => `
+    <tr>
+      <td style="font-weight:600">${t.shop}</td>
+      <td>${t.worker}</td>
+      <td><span class="pill ${t.type === 'deposit' ? 'pill-green' : 'pill-red'}">${t.type}</span></td>
+      <td>${t.customer_name}</td>
+      <td style="font-weight:600;color:${t.type === 'deposit' ? 'var(--accent)' : 'var(--red)'}">${t.type === 'deposit' ? '+' : '-'}${fmt(t.amount)}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${new Date(t.created_at).toLocaleTimeString('en-KE', { hour:'2-digit', minute:'2-digit' })}</td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No transactions for this date</td></tr>';
+}
+
+async function loadAdminGoods() {
+  await loadProducts();
+  populateShopSelects();
+  document.getElementById('adminGoodsTable').innerHTML = products.map(p => `
+    <tr>
+      <td style="font-weight:600">${p.name}</td>
+      <td>${p.category}</td>
+      <td>${fmt(p.unit_price)}</td>
+      <td>${p.stock_level}</td>
+      <td>${p.shop}</td>
+      <td><div class="action-btns">
+        <button class="btn-icon edit" onclick="editProduct(${p.id})" title="Edit"><i class="ti ti-pencil"></i></button>
+        <button class="btn-icon danger" onclick="deleteProduct(${p.id})" title="Delete"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No products yet</td></tr>';
+}
+
+async function apiPost(path, method, body) {
+  const opts = { ...fetchOpts, method, headers: { 'Content-Type': 'application/json' } };
+  if (method !== 'DELETE') opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+async function saveShop() {
+  const id = document.getElementById('editShopId').value;
+  const payload = { name: document.getElementById('shopName').value, location: document.getElementById('shopLocation').value };
+  try {
+    if (id) await apiPost(`/api/shops/${id}`, 'PUT', payload);
+    else await apiPost('/api/shops', 'POST', payload);
+    cancelShopEdit();
+    await loadShops();
+    loadAdminShops();
+  } catch (e) { alert(e.message); }
+}
+
+function editShop(id) {
+  const s = shops.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('editShopId').value = id;
+  document.getElementById('shopName').value = s.name;
+  document.getElementById('shopLocation').value = s.location;
+  document.getElementById('shopFormTitle').innerHTML = '<i class="ti ti-pencil"></i> Edit Shop';
+  document.getElementById('cancelShopBtn').style.display = 'inline-flex';
+}
+
+function cancelShopEdit() {
+  document.getElementById('editShopId').value = '';
+  document.getElementById('shopName').value = '';
+  document.getElementById('shopLocation').value = '';
+  document.getElementById('shopFormTitle').innerHTML = '<i class="ti ti-plus"></i> Add New Shop';
+  document.getElementById('cancelShopBtn').style.display = 'none';
+}
+
+async function deleteShop(id) {
+  if (!confirm('Delete this shop?')) return;
+  try {
+    await apiPost(`/api/shops/${id}`, 'DELETE', {});
+    await loadShops();
+    loadAdminShops();
+  } catch (e) { alert(e.message); }
+}
+
+async function saveWorker() {
+  const id = document.getElementById('editWorkerId').value;
+  const payload = {
+    name: document.getElementById('workerName').value,
+    id_number: document.getElementById('workerIdNumber').value,
+    phone: document.getElementById('workerPhone').value,
+    shop_id: document.getElementById('workerShop').value,
+    default_shift: document.getElementById('workerShift').value,
+    status: document.getElementById('workerStatus').value,
+  };
+  try {
+    if (id) await apiPost(`/api/workers/${id}`, 'PUT', payload);
+    else await apiPost('/api/workers', 'POST', payload);
+    cancelWorkerEdit();
+    loadAdminWorkers();
+  } catch (e) { alert(e.message); }
+}
+
+function editWorker(id) {
+  const w = workers.find(x => x.id === id);
+  if (!w) return;
+  document.getElementById('editWorkerId').value = id;
+  document.getElementById('workerName').value = w.name;
+  document.getElementById('workerIdNumber').value = w.id_number || '';
+  document.getElementById('workerPhone').value = w.phone;
+  document.getElementById('workerShop').value = w.shop_id;
+  document.getElementById('workerShift').value = w.default_shift;
+  document.getElementById('workerStatus').value = w.status;
+  document.getElementById('workerFormTitle').innerHTML = '<i class="ti ti-pencil"></i> Edit Worker';
+  document.getElementById('cancelWorkerBtn').style.display = 'inline-flex';
+}
+
+function cancelWorkerEdit() {
+  document.getElementById('editWorkerId').value = '';
+  ['workerName','workerIdNumber','workerPhone'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('workerShop').selectedIndex = 0;
+  document.getElementById('workerShift').value = 'Day';
+  document.getElementById('workerStatus').value = 'Active';
+  document.getElementById('workerFormTitle').innerHTML = '<i class="ti ti-user-plus"></i> Add New Worker';
+  document.getElementById('cancelWorkerBtn').style.display = 'none';
+}
+
+async function deleteWorker(id) {
+  if (!confirm('Delete this worker?')) return;
+  try {
+    await apiPost(`/api/workers/${id}`, 'DELETE', {});
+    loadAdminWorkers();
+  } catch (e) { alert(e.message); }
+}
+
+async function saveProduct() {
+  const id = document.getElementById('editProductId').value;
+  const shopVal = document.getElementById('productShop').value;
+  const payload = {
+    name: document.getElementById('productName').value,
+    category: document.getElementById('productCategory').value,
+    unit_price: parseFloat(document.getElementById('productPrice').value) || 0,
+    shop_id: shopVal || null,
+    stock_level: parseInt(document.getElementById('productStock').value) || 0,
+    reorder_level: parseInt(document.getElementById('productReorder').value) || 10,
+  };
+  try {
+    if (id) await apiPost(`/api/products/${id}`, 'PUT', payload);
+    else await apiPost('/api/products', 'POST', payload);
+    cancelProductEdit();
+    loadAdminGoods();
+    loadProducts();
+    refreshGoodsSelects();
+  } catch (e) { alert(e.message); }
+}
+
+function editProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('editProductId').value = id;
+  document.getElementById('productName').value = p.name;
+  document.getElementById('productCategory').value = p.category;
+  document.getElementById('productPrice').value = p.unit_price;
+  document.getElementById('productShop').value = p.shop_id || '';
+  document.getElementById('productStock').value = p.stock_level;
+  document.getElementById('productReorder').value = p.reorder_level;
+  document.getElementById('goodsFormTitle').innerHTML = '<i class="ti ti-pencil"></i> Edit Product';
+  document.getElementById('cancelProductBtn').style.display = 'inline-flex';
+}
+
+function cancelProductEdit() {
+  document.getElementById('editProductId').value = '';
+  ['productName','productCategory','productPrice','productStock','productReorder'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('productShop').value = '';
+  document.getElementById('goodsFormTitle').innerHTML = '<i class="ti ti-package"></i> Add New Product';
+  document.getElementById('cancelProductBtn').style.display = 'none';
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  try {
+    await apiPost(`/api/products/${id}`, 'DELETE', {});
+    loadAdminGoods();
+    loadProducts();
+    refreshGoodsSelects();
+  } catch (e) { alert(e.message); }
+}
+
+async function loadDashboard() {
+  const date = document.getElementById('dashDate').value;
+  const data = await api(`/api/dashboard?date=${date}`);
+  const s = data.stats;
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="ti ti-cash"></i></div>
+      <div class="stat-label">Total Sales</div>
+      <div class="stat-val">${fmt(s.total_sales)}</div>
+      <div class="stat-sub">Cash + Till only</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-icon amber"><i class="ti ti-coins"></i></div>
+      <div class="stat-label">Cash Sales</div>
+      <div class="stat-val">${fmt(s.cash_sales)}</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon blue"><i class="ti ti-credit-card"></i></div>
+      <div class="stat-label">Till Sales</div>
+      <div class="stat-val">${fmt(s.till_sales)}</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-icon purple"><i class="ti ti-trending-up"></i></div>
+      <div class="stat-label">Today's Profit</div>
+      <div class="stat-val">${fmt(s.total_profit)}</div>
+      <div class="stat-sub stat-up">${data.stats.reports_submitted} reports</div>
+    </div>`;
+
+  const maxW = Math.max(...data.weekly_sales.map(w => w.total), 1);
+  const bc = document.getElementById('barChart');
+  const bl = document.getElementById('barLabels');
+  bc.innerHTML = ''; bl.innerHTML = '';
+  const todayIso = document.getElementById('dashDate').value;
+  data.weekly_sales.forEach(w => {
+    const b = document.createElement('div');
+    b.className = 'bar' + (w.date === todayIso ? ' today' : '');
+    b.style.height = (w.total / maxW * 100) + '%';
+    b.title = `${w.day}: ${fmt(w.total)}`;
+    bc.appendChild(b);
+    const l = document.createElement('div');
+    l.className = 'bar-label';
+    l.textContent = w.day;
+    bl.appendChild(l);
+  });
+
+  const total = s.cash_sales + s.till_sales || 1;
+  const cashPct = Math.round(s.cash_sales / total * 100);
+  const tillPct = 100 - cashPct;
+  document.getElementById('paymentBreakdown').innerHTML = `
+    <div class="pay-row">
+      <span class="pay-label" style="color:var(--amber)">Cash</span>
+      <div class="pay-bar-bg"><div class="pay-bar" style="width:${cashPct}%;background:var(--amber)"></div></div>
+      <span class="pay-amt" style="color:var(--amber)">${fmt(s.cash_sales)}</span>
+    </div>
+    <div class="pay-row">
+      <span class="pay-label" style="color:var(--blue)">Till</span>
+      <div class="pay-bar-bg"><div class="pay-bar" style="width:${tillPct}%;background:var(--blue)"></div></div>
+      <span class="pay-amt" style="color:var(--blue)">${fmt(s.till_sales)}</span>
+    </div>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center">
+      <div style="background:var(--amber-light);padding:14px;border-radius:10px">
+        <div style="font-size:20px;font-weight:700;color:var(--amber)">${fmt(s.cash_sales)}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Cash Sales</div>
+      </div>
+      <div style="background:var(--blue-light);padding:14px;border-radius:10px">
+        <div style="font-size:20px;font-weight:700;color:var(--blue)">${fmt(s.till_sales)}</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Till Sales</div>
+      </div>
+    </div>`;
+
+  const tbody = document.getElementById('shopPerfTable');
+  tbody.innerHTML = data.shop_performance.map(p => `
+    <tr>
+      <td><strong>${p.shop}</strong></td>
+      <td>${fmt(p.cash_sales)}</td>
+      <td>${fmt(p.till_sales)}</td>
+      <td style="font-weight:600">${fmt(p.total_sales)}</td>
+      <td style="color:var(--text-muted)">${fmt(p.goods_cost)}</td>
+      <td style="color:var(--red)">${fmt(p.expenses_total)}</td>
+      <td><span class="pill pill-green">${fmt(p.profit)}</span></td>
+      <td style="color:var(--text-muted);font-size:12px">${p.worker}</td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">No reports for this date</td></tr>';
+}
+
+async function loadSales() {
+  const date = document.getElementById('salesDate').value;
+  const data = await api(`/api/dashboard?date=${date}`);
+  const s = data.stats;
+  document.getElementById('salesStats').innerHTML = `
+    <div class="stat-card amber">
+      <div class="stat-icon amber"><i class="ti ti-coins"></i></div>
+      <div class="stat-label">Cash Sales</div>
+      <div class="stat-val">${fmt(s.cash_sales)}</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon blue"><i class="ti ti-credit-card"></i></div>
+      <div class="stat-label">Till Sales</div>
+      <div class="stat-val">${fmt(s.till_sales)}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="ti ti-sum"></i></div>
+      <div class="stat-label">Total Sales</div>
+      <div class="stat-val">${fmt(s.total_sales)}</div>
+    </div>`;
+
+  document.getElementById('salesTable').innerHTML = data.shop_performance.map(p => `
+    <tr>
+      <td><strong>${p.shop}</strong></td>
+      <td style="color:var(--amber);font-weight:600">${fmt(p.cash_sales)}</td>
+      <td style="color:var(--blue);font-weight:600">${fmt(p.till_sales)}</td>
+      <td style="font-weight:700">${fmt(p.total_sales)}</td>
+      <td>${p.worker}</td>
+      <td><span class="pill pill-amber">${p.shift}</span></td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No sales data</td></tr>';
+}
+
+async function loadProfit() {
+  const date = document.getElementById('profitDate').value;
+  const data = await api(`/api/profit?date=${date}`);
+
+  document.getElementById('profitSummary').innerHTML = `
+    <h3>Total Profit — ${new Date(date).toLocaleDateString('en-KE', { weekday:'long', day:'numeric', month:'long' })}</h3>
+    <div class="big">${fmt(data.total_profit)}</div>
+    <div style="margin-top:8px;opacity:.7;font-size:12px">Across ${data.shops.length} shop(s) · Sales minus goods cost minus expenses</div>`;
+
+  const maxProfit = Math.max(...data.shops.map(s => s.profit), 1);
+  document.getElementById('profitList').innerHTML = data.shops.map(s => `
+    <div class="profit-shop-row">
+      <div style="min-width:160px"><strong>${s.shop}</strong><div style="font-size:11px;color:var(--text-muted)">Margin: ${s.margin_pct}%</div></div>
+      <div class="profit-bar-wrap">
+        <div class="profit-bar-bg"><div class="profit-bar" style="width:${Math.round(s.profit/maxProfit*100)}%"></div></div>
+      </div>
+      <div style="font-weight:700;font-size:16px;color:var(--accent);min-width:100px;text-align:right">${fmt(s.profit)}</div>
+    </div>`).join('') || '<div class="loading">No profit data for this date</div>';
+
+  document.getElementById('profitTable').innerHTML = data.shops.map(s => `
+    <tr>
+      <td><strong>${s.shop}</strong></td>
+      <td>${fmt(s.cash_sales)}</td>
+      <td>${fmt(s.till_sales)}</td>
+      <td style="font-weight:600">${fmt(s.total_sales)}</td>
+      <td style="color:var(--red)">${fmt(s.goods_cost)}</td>
+      <td style="color:var(--amber)">${fmt(s.expenses_total)}</td>
+      <td><span class="pill pill-green">${fmt(s.profit)}</span></td>
+      <td><span class="pill pill-purple">${s.margin_pct}%</span></td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text-muted)">No data</td></tr>';
+}
+
+async function loadMpesa() {
+  const date = document.getElementById('mpesaDate').value;
+  const data = await api(`/api/mpesa?date=${date}`);
+
+  document.getElementById('mpesaStats').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="ti ti-wallet"></i></div>
+      <div class="stat-label">Total Float</div>
+      <div class="stat-val">${fmt(data.total_float)}</div>
+      <div class="stat-sub">M-Pesa float balance</div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-icon amber"><i class="ti ti-cash"></i></div>
+      <div class="stat-label">Total Cash (M-Pesa)</div>
+      <div class="stat-val">${fmt(data.total_cash)}</div>
+      <div class="stat-sub">Physical cash from M-Pesa</div>
+    </div>`;
+
+  document.getElementById('mpesaShops').innerHTML = data.shops.map(s => `
+    <div class="mpesa-shop-card">
+      <div class="mpesa-shop-name"><i class="ti ti-building-store" style="color:var(--accent)"></i> ${s.shop}</div>
+      <div class="mpesa-metrics">
+        <div class="mpesa-metric">
+          <div class="mpesa-metric-label"><i class="ti ti-wallet"></i> Float Balance</div>
+          <div class="mpesa-metric-val float">${fmt(s.float_end)}</div>
+        </div>
+        <div class="mpesa-metric">
+          <div class="mpesa-metric-label"><i class="ti ti-cash"></i> Cash in Hand</div>
+          <div class="mpesa-metric-val cash">${fmt(s.cash)}</div>
+        </div>
+      </div>
+    </div>`).join('') || '<div class="loading">No M-Pesa data for this date</div>';
+}
+
+async function loadReports() {
+  const date = document.getElementById('reportDate').value;
+  const rows = await api(`/api/reports?date=${date}`);
+  document.getElementById('reportTable').innerHTML = rows.map(r => `
+    <tr>
+      <td style="font-weight:600">${r.shop}</td>
+      <td>${r.worker}</td>
+      <td><span class="pill pill-amber">${r.shift}</span></td>
+      <td>${fmt(r.cash_sales)}</td>
+      <td>${fmt(r.till_sales)}</td>
+      <td style="font-weight:600">${fmt(r.total_sales)}</td>
+      <td style="color:var(--text-muted)">${fmt(r.goods_cost)}</td>
+      <td style="color:var(--amber)">${fmt(r.expenses_total)}</td>
+      <td><span class="pill pill-green">${fmt(r.profit)}</span></td>
+      <td style="font-size:12px;color:var(--text-muted)">${new Date(r.submitted_at).toLocaleTimeString('en-KE', { hour:'2-digit', minute:'2-digit' })}</td>
+    </tr>`).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--text-muted)">No reports</td></tr>';
+}
+
+function calcTotal() {
+  const cash = parseFloat(document.getElementById('fCash').value) || 0;
+  const till = parseFloat(document.getElementById('fTill').value) || 0;
+  document.getElementById('totalSales').value = fmt(cash + till);
+  calcProfitPreview();
+}
+
+function getGoodsTotal() {
+  let total = 0;
+  document.querySelectorAll('.goods-row').forEach(row => {
+    total += parseFloat(row.querySelector('.goods-cost')?.value) || 0;
+  });
+  return total;
+}
+
+function getExpensesTotal() {
+  let total = 0;
+  document.querySelectorAll('.expense-row').forEach(row => {
+    total += parseFloat(row.querySelector('.expense-amount')?.value) || 0;
+  });
+  return total;
+}
+
+function calcProfitPreview() {
+  const cash = parseFloat(document.getElementById('fCash')?.value) || 0;
+  const till = parseFloat(document.getElementById('fTill')?.value) || 0;
+  const sales = cash + till;
+  const goods = getGoodsTotal();
+  const expenses = getExpensesTotal();
+  const profit = sales - goods - expenses;
+  const el = document.getElementById('profitPreview');
+  if (el) el.value = fmt(profit);
+}
+
+function addMpesaTxnRow() {
+  const c = document.getElementById('mpesaTxnRows');
+  const d = document.createElement('div');
+  d.className = 'form-row mpesa-txn-row';
+  d.style.marginBottom = '8px';
+  d.innerHTML = `
+    <div class="form-group"><label class="form-label">Type</label><select class="form-input mpesa-txn-type"><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option></select></div>
+    <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label class="form-label">Customer Name</label><input class="form-input mpesa-txn-customer" type="text" placeholder="e.g. John K."></div>
+      <div><label class="form-label">Amount (KSh)</label><input class="form-input mpesa-txn-amount" type="number" placeholder="0" min="0" step="0.01"></div>
+    </div>`;
+  c.appendChild(d);
+}
+
+function addExpenseRow() {
+  const c = document.getElementById('expenseRows');
+  const d = document.createElement('div');
+  d.className = 'form-row expense-row';
+  d.style.marginBottom = '8px';
+  d.innerHTML = `
+    <div class="form-group"><label class="form-label">Description</label><input class="form-input expense-desc" type="text" placeholder="e.g. Transport"></div>
+    <div class="form-group"><label class="form-label">Amount (KSh)</label><input class="form-input expense-amount" type="number" placeholder="0" min="0" step="0.01" oninput="calcProfitPreview()"></div>`;
+  c.appendChild(d);
+}
+
+function addGoodsRow() {
+  const c = document.getElementById('goodsRows');
+  const d = document.createElement('div');
+  d.className = 'form-row goods-row';
+  d.style.marginBottom = '8px';
+  d.innerHTML = `
+    <div class="form-group"><label class="form-label">Product</label><select class="form-input goods-product" onchange="onProductSelect(this)">${productOptionsHtml()}</select></div>
+    <div class="form-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label class="form-label">Qty</label><input class="form-input goods-qty" type="number" placeholder="0" min="0" oninput="calcGoodsCost(this)"></div>
+      <div><label class="form-label">Cost (KSh)</label><input class="form-input goods-cost" type="number" placeholder="0" min="0" step="0.01"></div>
+    </div>`;
+  c.appendChild(d);
+}
+
+function clearForm() {
+  ['fCash','fTill','fFloatStart','fFloatEnd','fMpesaCash','fNotes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fShop').selectedIndex = 0;
+  document.getElementById('fShift').selectedIndex = 0;
+  document.getElementById('submitDate').value = today.toISOString().slice(0, 10);
+  document.getElementById('totalSales').value = 'KSh 0';
+  document.getElementById('goodsRows').innerHTML = document.getElementById('goodsRows').querySelector('.goods-row').outerHTML;
+  document.getElementById('mpesaTxnRows').innerHTML = document.getElementById('mpesaTxnRows').querySelector('.mpesa-txn-row').outerHTML;
+  document.getElementById('expenseRows').innerHTML = document.getElementById('expenseRows').querySelector('.expense-row').outerHTML;
+  refreshGoodsSelects();
+  populateWorkerSelect();
+  calcProfitPreview();
+  document.getElementById('successMsg').style.display = 'none';
+}
+
+async function submitReport() {
+  const goods = [];
+  document.querySelectorAll('.goods-row').forEach(row => {
+    const sel = row.querySelector('.goods-product');
+    const opt = sel?.options[sel.selectedIndex];
+    const name = opt?.dataset?.name || opt?.textContent?.split(' (')[0];
+    const qty = row.querySelector('.goods-qty')?.value;
+    const cost = row.querySelector('.goods-cost')?.value;
+    if (name && name !== '— Select product —') goods.push({ item_name: name, quantity: parseInt(qty) || 0, cost: parseFloat(cost) || 0 });
+  });
+
+  const expenses = [];
+  document.querySelectorAll('.expense-row').forEach(row => {
+    const desc = row.querySelector('.expense-desc')?.value;
+    const amount = row.querySelector('.expense-amount')?.value;
+    if (desc) expenses.push({ description: desc, amount: parseFloat(amount) || 0 });
+  });
+
+  const mpesa_transactions = [];
+  document.querySelectorAll('.mpesa-txn-row').forEach(row => {
+    const type = row.querySelector('.mpesa-txn-type')?.value;
+    const customer = row.querySelector('.mpesa-txn-customer')?.value;
+    const amount = row.querySelector('.mpesa-txn-amount')?.value;
+    if (type && parseFloat(amount) > 0) {
+      mpesa_transactions.push({ type, customer_name: customer || '', amount: parseFloat(amount) });
+    }
+  });
+
+  const payload = {
+    shop_id: document.getElementById('fShop').value,
+    worker_name: document.getElementById('fWorker').value,
+    shift: document.getElementById('fShift').value,
+    report_date: document.getElementById('submitDate').value,
+    cash_sales: parseFloat(document.getElementById('fCash').value) || 0,
+    till_sales: parseFloat(document.getElementById('fTill').value) || 0,
+    mpesa_float_start: parseFloat(document.getElementById('fFloatStart').value) || 0,
+    mpesa_float_end: parseFloat(document.getElementById('fFloatEnd').value) || 0,
+    mpesa_cash: parseFloat(document.getElementById('fMpesaCash').value) || 0,
+    goods,
+    expenses,
+    mpesa_transactions,
+    notes: document.getElementById('fNotes').value,
+  };
+
+  if (!payload.worker_name) { alert('Please select a worker'); return; }
+
+  const res = await fetch(API + '/api/reports', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (res.ok) {
+    const msg = document.getElementById('successMsg');
+    document.getElementById('successText').textContent = `Report submitted! Sales: ${fmt(data.total_sales)}, Expenses: ${fmt(data.expenses_total)}, Profit: ${fmt(data.profit)}`;
+    msg.style.display = 'flex';
+    setTimeout(() => msg.style.display = 'none', 6000);
+    clearForm();
+    loadDashboard();
+  } else {
+    alert(data.error || 'Failed to submit');
+  }
+}
+
+setDates();
+checkAdminStatus();
+loadShops().then(async () => {
+  await loadWorkers();
+  await loadProducts();
+  loadDashboard();
+});
+</script>
+</body>
+</html>

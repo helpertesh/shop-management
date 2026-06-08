@@ -1,0 +1,10 @@
+﻿__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+backend/shop_management.db
+*.db
+.vscode/
+.idea/
+shop_management_dashboard - Copy.html
